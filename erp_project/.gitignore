@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+temp_env_for_tools/
+
+# Qt
+*.qm
+*.bak
+
+# IDE / Editor specific
+.vscode/
+.idea/
+*.swp
+*.swo
