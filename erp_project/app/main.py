@@ -2,19 +2,48 @@ import sys
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import QTranslator, QLibraryInfo, QLocale
 from app.views.main_window import MainWindow
-from app.models.user_model import UserModel
+from alembic.config import Config
+from alembic import command
 from app.controllers.login_controller import LoginController
+from app.core.database import SessionLocal
+from app.models.user_model import User
+
+def run_database_migrations():
+    """Applies any pending database migrations."""
+    print("Checking for database migrations...")
+    try:
+        alembic_cfg = Config("alembic.ini")
+        command.upgrade(alembic_cfg, "head")
+        print("Database is up to date.")
+    except Exception as e:
+        print(f"Error running database migrations: {e}")
+
+def create_default_user_if_needed():
+    """Checks if any user exists, and creates an admin if not."""
+    db = SessionLocal()
+    try:
+        user_count = db.query(User).count()
+        if user_count == 0:
+            print("No users found. Creating default admin user...")
+            admin_user = User(username="admin")
+            admin_user.set_password("admin")
+            db.add(admin_user)
+            db.commit()
+            print("Default admin user created.")
+    finally:
+        db.close()
 
 def main():
     """Main function to run the application."""
+    # --- Database Migrations ---
+    run_database_migrations()
+
     app = QApplication(sys.argv)
 
     # --- Internationalization Setup ---
     translator = QTranslator(app)
 
-    # For demonstration, we explicitly load the French translation.
-    # A more robust solution would detect the system's locale.
-    translation_path = "app/translations/app_fr.qm" # This path is relative to the CWD
+    translation_path = "app/translations/app_fr.qm"
     if translator.load(translation_path):
         app.installTranslator(translator)
     else:
@@ -22,8 +51,10 @@ def main():
 
     # --- End Internationalization Setup ---
 
-    user_model = UserModel()
-    login_controller = LoginController(user_model)
+    # Create a default user if the database is empty
+    create_default_user_if_needed()
+
+    login_controller = LoginController()
 
     if login_controller.show_login():
         window = MainWindow()

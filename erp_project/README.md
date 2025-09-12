@@ -1,56 +1,69 @@
-# ERP Application Project
+# Professional ERP Application Foundation
 
-This is the initial project structure for a desktop ERP application built with PyQt6.
+This project provides a professional and scalable foundation for a desktop ERP application built with PyQt6. It is architected with best practices to ensure it is robust, maintainable, and ready for future development.
+
+## Core Technologies
+
+-   **UI Framework:** PyQt6
+-   **Database ORM:** SQLAlchemy
+-   **Database Migrations:** Alembic
+-   **Database Engine:** SQLite (ideal for desktop applications)
+-   **Password Security:** bcrypt
 
 ## Architecture
 
-The project follows the Model-View-Controller (MVC) design pattern to ensure a clear separation of concerns and scalability.
+The project follows the Model-View-Controller (MVC) design pattern to ensure a clear separation of concerns.
 
--   **app/models**: Contains the data logic and business objects.
--   **app/views**: Contains all UI components (windows, dialogs, widgets).
--   **app/controllers**: Contains the logic that connects the models and the views.
--   **app/resources**: Contains static resources like images and icons.
--   **app/translations**: Contains files for internationalization.
+-   `app/core`: Core application logic, including database connection and configuration.
+-   `app/models`: Contains the SQLAlchemy ORM models (the "M").
+-   `app/views`: Contains all UI components like windows and dialogs (the "V").
+-   `app/controllers`: Contains the logic connecting models and views (the "C").
+-   `app/translations`: Contains files for internationalization.
+-   `alembic/`: Contains the database migration scripts.
 
-## Running the Application
+## Getting Started
 
-1.  Install the required dependencies:
-    ```bash
-    pip install -r requirements.txt
-    ```
+### 1. Installation
 
-2.  (Optional but Recommended) Generate the translation file (see Internationalization section below).
+Clone the repository and install the required dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-3.  Run the application from the `erp_project` directory:
-    ```bash
-    python -m app.main
-    ```
+### 2. Running the Application
+
+To run the application, execute the main module from the project's root directory (`erp_project`):
+```bash
+python -m app.main
+```
+
+On the first run, the application will automatically:
+1.  Create a SQLite database file named `erp_app.db`.
+2.  Apply all database migrations to create the necessary tables.
+3.  Create a default user with the credentials:
+    -   **Username:** `admin`
+    -   **Password:** `admin`
+
+You can use these credentials to log in.
+
+## For Developers: Database Migrations
+
+This project uses **Alembic** to manage database schema changes.
+
+When you modify a model in `app/models/` (e.g., add a new table or a new column), you must generate a new migration script.
+
+To do this, run the following command from the project root:
+```bash
+alembic revision --autogenerate -m "A descriptive message for your change"
+```
+This will create a new script in the `alembic/versions/` directory. The application will automatically apply this new migration the next time it starts.
 
 ## Internationalization
 
-The application is built to be multilingual.
+The application is built to be multilingual using `QTranslator`. The UI will be displayed in French if the compiled translation file is present.
 
-### How it Works
-
--   All user-facing strings in the code are wrapped in `tr()` calls.
--   The text is extracted into a `.ts` (Translation Source) file located in `app/translations`. This file is a human-readable XML file.
--   This `.ts` file must be compiled into a binary `.qm` (Qt Message) file, which is what the application loads at runtime.
-
-### Generating the `.qm` File
-
-The development environment for this agent has restrictions that prevent it from running the necessary Qt tools (`lrelease`) to compile the `.ts` file.
-
-You can easily generate it on your local machine if you have Qt tools installed.
-
-1.  **Install Qt Tools:** Make sure you have the Qt development tools for your platform. For Python, you can often get them with:
-    ```bash
-    pip install pyqt6-tools
-    ```
-    (Note: This may require a specific version of PyQt6 to be compatible).
-
-2.  **Run `lrelease`:** From the root of the `erp_project` directory, run the following command:
-    ```bash
-    lrelease app/translations/app_fr.ts -qm app/translations/app_fr.qm
-    ```
-
-This will generate the `app_fr.qm` file, and the application will automatically pick it up on the next run and display the UI in French.
+To generate the compiled `.qm` file from the source `.ts` file, you may need to install Qt tools (`pip install pyqt6-tools`) and run the following command from the project root:
+```bash
+lrelease app/translations/app_fr.ts -qm app/translations/app_fr.qm
+```
+*Note: This step is optional for running the application, which will default to English if the `.qm` file is not found.*

@@ -1,1 +1,4 @@
 PyQt6==6.4.2
+SQLAlchemy
+alembic
+bcrypt

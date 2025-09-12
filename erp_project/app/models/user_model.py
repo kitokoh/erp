@@ -1,24 +1,33 @@
-class UserModel:
+import bcrypt
+from sqlalchemy import Column, Integer, String
+from app.core.database import Base
+
+class User(Base):
     """
-    Manages user data.
-    In a real application, this would interact with a database.
+    SQLAlchemy User Model.
+    Represents the 'users' table in the database.
     """
-    def __init__(self):
-        # Dummy user data for demonstration purposes
-        self._users = {
-            "admin": "password123",
-            "jules": "qwerty"
-        }
+    __tablename__ = "users"
 
-    def check_credentials(self, username, password):
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, index=True, nullable=False)
+    hashed_password = Column(String, nullable=False)
+
+    def set_password(self, password: str):
         """
-        Checks if the provided username and password are valid.
-
-        Args:
-            username (str): The username to check.
-            password (str): The password to check.
-
-        Returns:
-            bool: True if credentials are valid, False otherwise.
+        Hashes the password and sets it.
         """
-        return self._users.get(username) == password
+        password_bytes = password.encode('utf-8')
+        salt = bcrypt.gensalt()
+        self.hashed_password = bcrypt.hashpw(password_bytes, salt).decode('utf-8')
+
+    def check_password(self, password: str) -> bool:
+        """
+        Checks if the provided password matches the stored hash.
+        """
+        password_bytes = password.encode('utf-8')
+        hashed_password_bytes = self.hashed_password.encode('utf-8')
+        return bcrypt.checkpw(password_bytes, hashed_password_bytes)
+
+    def __repr__(self):
+        return f"<User(username='{self.username}')>"
