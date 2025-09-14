@@ -4,7 +4,9 @@ from PyQt6.QtCore import QTranslator, QLibraryInfo, QLocale
 from app.views.main_window import MainWindow
 from alembic.config import Config
 from alembic import command
-from app.controllers.login_controller import LoginController
+from app.modules.auth.controller import LoginController
+from app.modules.auth.views import LoginDialog
+from app.modules.auth.service import UserService
 from app.core.database import SessionLocal
 from app.models.user_model import User
 
@@ -54,7 +56,11 @@ def main():
     # Create a default user if the database is empty
     create_default_user_if_needed()
 
-    login_controller = LoginController()
+    # --- Dependency Injection Setup ---
+    user_service = UserService()
+    login_view = LoginDialog()
+    login_controller = LoginController(view=login_view, user_service=user_service)
+    # --- End Dependency Injection Setup ---
 
     if login_controller.show_login():
         window = MainWindow()
